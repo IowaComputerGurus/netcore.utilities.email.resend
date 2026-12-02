@@ -1,4 +1,7 @@
-﻿using ICG.NetCore.Utilities.Email;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using ICG.NetCore.Utilities.Email;
 using ICG.NetCore.Utilities.Email.Resend;
 using Microsoft.Extensions.Configuration;
 using Resend;
@@ -32,7 +35,15 @@ public static class StartupExtensions
         //Register our additional services
         services.AddTransient<IEmailService, ResendService>();
         services.AddTransient<IResendMessageBuilder, ResendMessageBuilder>();
-        services.AddTransient<IResendSender, ResendSender>();
+        services.AddTransient<ResendSender>();
+        services.AddTransient<IResendSender>(sp => new DeliveryModeResendSender(
+            () => sp.GetRequiredService<ResendSender>(),
+            sp.GetRequiredService<IOptions<ResendServiceOptions>>(),
+            sp.GetRequiredService<IOptions<EmailDeliveryOptions>>(),
+            sp.GetRequiredService<IEmailDeliveryModeResolver>(),
+            sp.GetRequiredService<IEmailOutbox>(),
+            sp.GetService<IHostEnvironment>(),
+            sp.GetService<ILogger<DeliveryModeResendSender>>()));
         services.Configure<ResendServiceOptions>(configuration.GetSection(nameof(ResendServiceOptions)));
     }
 }

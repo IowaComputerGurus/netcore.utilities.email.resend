@@ -99,6 +99,6 @@ public class StartupExtensionsTests
 
         //Assert
         Assert.NotNull(result);
-        Assert.IsType<ResendSender>(result);
+        Assert.IsType<DeliveryModeResendSender>(result);
     }
 }
