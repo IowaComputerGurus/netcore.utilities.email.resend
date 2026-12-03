@@ -68,6 +68,32 @@ _ResendService.SendEmail("recipient@me.com", "My Subject", "<p>Hello!</p>");
 ```
 Inline documentation exists for all API methods. We will continue to add more to this documentation in the future (PR's Welcome)
 
+## Running Without Secrets (Local Development, CI & AI Agents)
+
+This provider supports the shared `EmailDeliveryOptions` delivery modes from [ICG.NetCore.Utilities.Email](https://github.com/IowaComputerGurus/netcore.utilities.email#delivery-modes-secret-free-development-testing--ai-agents).
+
+* **Outside Production, simply leave `ResendServiceOptions:ResendApiKey` unset** – messages are automatically captured to `.email-outbox/` (JSON metadata, rendered HTML and the Resend-native payload) instead of being sent, and a warning is logged.
+* Or choose a mode explicitly:
+
+```json
+{
+  "EmailDeliveryOptions": {
+    "Mode": "Capture"
+  }
+}
+```
+
+| Mode | Behavior |
+| --- | --- |
+| `Live` (default) | Sent via Resend |
+| `Capture` | Written to the outbox only – no secrets needed |
+| `CaptureAndLive` | Written to the outbox and sent |
+| `Redirect` | Sent, but all recipients replaced with `EmailDeliveryOptions:RedirectTo` |
+
+The `NetCore.Utilities.Email.Resend.IntegrationTest` console app defaults to `Capture`, so contributors can run it without an API key.
+
+**Production safety:** automatic capture never happens in Production, and any non-`Live` mode makes the application fail at startup in Production unless `EmailDeliveryOptions:AllowNonLiveModeInProduction` is `true`.
+
 ## Related Projects
 
 ICG has a number of other related projects as well
